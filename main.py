@@ -15,3 +15,11 @@ LINE = "print((lambda f: f(f, [3, 1, 4, 1, 5, 9, 2, 6]))(lambda s, x: [] if not 
 os.makedirs("/output", exist_ok=True)
 with open("/output/entry.txt", "w", encoding="utf-8") as fh:
     fh.write(LINE + "\n")
+
+# A write call can look fine while the bytes on disk end up different, so
+# read the file back and stop the run loudly if it is not exactly the line
+# we meant to store. A silent mismatch here would ship the wrong entry.
+with open("/output/entry.txt", "r", encoding="utf-8") as fh:
+    saved = fh.read()
+if saved != LINE + "\n":
+    raise SystemExit("entry.txt does not match the intended one-liner")
